@@ -1,0 +1,23 @@
+-- Illustrative DAX measures for the synthetic demonstration dataset.
+Eligible Applications = DISTINCTCOUNT(FactApplicationStageEvent[ApplicationID])
+
+Activated Applications =
+CALCULATE(DISTINCTCOUNT(FactApplicationStageEvent[ApplicationID]),
+    FactApplicationStageEvent[Stage] = "Activation",
+    FactApplicationStageEvent[Status] = "Completed")
+
+Activation Rate =
+DIVIDE([Activated Applications], [Eligible Applications])
+
+Applications with Exception =
+CALCULATE(DISTINCTCOUNT(FactApplicationStageEvent[ApplicationID]),
+    FactApplicationStageEvent[ExceptionCategory] <> "None")
+
+Exception Share =
+DIVIDE([Applications with Exception], [Eligible Applications])
+
+Manual Review Events =
+CALCULATE(COUNTROWS(FactApplicationStageEvent),
+    FactApplicationStageEvent[ExceptionCategory] = "Manual review")
+
+Total Stage Events = COUNTROWS(FactApplicationStageEvent)
